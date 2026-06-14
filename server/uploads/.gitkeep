@@ -1,0 +1,3 @@
+# This file preserves the server/uploads/ directory structure in git.
+# The actual server/uploads/ contents are gitignored (user PII — resumes and certificates).
+# Multer requires this directory to exist on fresh clones.

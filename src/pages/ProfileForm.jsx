@@ -12,7 +12,7 @@ const ALL_SKILLS = [
   'Docker', 'Kubernetes', 'AWS', 'Azure', 'GCP', 'Git', 'Linux', 'CI/CD',
   'React Native', 'Flutter', 'Android', 'iOS',
   'Machine Learning', 'TensorFlow', 'PyTorch', 'Pandas', 'NumPy',
-  'GraphQL', 'REST API', 'Jest', 'Figma', 'Agile', 'Scrum'
+  'GraphQL', 'REST API', 'Jest', 'Figma', 'Agile', 'Scrum', 'running'
 ]
 
 function ProfileForm() {
