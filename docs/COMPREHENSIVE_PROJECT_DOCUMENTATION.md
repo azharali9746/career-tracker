@@ -178,56 +178,60 @@
 ```
 src/
 ├── components/                  # Reusable React components
-│   ├── Avatar.jsx               # User avatar component
-│   ├── ResumePreview.jsx        # Legacy resume preview display (root-level)
-│   ├── ResumeUploadForm.jsx     # Resume upload interface
-│   ├── Sidebar.jsx              # Navigation sidebar (Dashboard, Profile, Resume Builder,
-│   │                            #   Projects, Certificates, Job Matches)
-│   ├── Skeleton.jsx             # Loading placeholders (StatsCardSkeleton, SkillCardSkeleton)
-│   ├── SkillGapAnalysis.jsx     # Skill gap visualization
-│   ├── SkillRoadmap.jsx         # Learning roadmap display
-│   ├── SkillTooltip.jsx         # Skill information tooltip
+│   ├── common/                  # Shared UI components
+│   │   ├── Avatar.jsx           # User avatar with initials
+│   │   ├── Sidebar.jsx          # Navigation sidebar (Dashboard, Profile, Resume Builder,
+│   │   │                        #   Projects, Certificates, Job Matches, Visual Roadmap)
+│   │   ├── Skeleton.jsx         # Loading placeholders (StatsCardSkeleton, SkillCardSkeleton)
+│   │   └── SkillTooltip.jsx     # Skill information modal (AI-powered)
 │   ├── profile/                 # Profile-related components
 │   │   ├── CertificateCard.jsx  # Single certificate display card
 │   │   └── CertificateUpload.jsx # Certificate upload form component
 │   └── resume/                  # Resume builder sub-components
-│       ├── AchievementForm.jsx  # Achievements editor form
+│       ├── forms/               # Section editor drawers
+│       │   ├── AchievementForm.jsx
+│       │   ├── EducationForm.jsx
+│       │   ├── ExperienceForm.jsx
+│       │   ├── InterestsForm.jsx
+│       │   └── LanguagesForm.jsx
+│       ├── templates/           # Individual A4 template components
+│       │   ├── ProfessionalClassicTemplate.jsx
+│       │   ├── ModernSidebarTemplate.jsx
+│       │   └── BalancedTwoColumnTemplate.jsx
 │       ├── AIEnhancementModal.jsx # AI Success Enhancer modal (Groq-powered)
-│       ├── EducationForm.jsx    # Education section editor
-│       ├── ExperienceForm.jsx   # Experience section editor
-│       ├── InterestsForm.jsx    # Interests section editor
-│       ├── LanguagesForm.jsx    # Languages section editor
-│       ├── ResumePreview.jsx    # Live resume preview (resume-specific)
+│       ├── ResumePreview.jsx    # Template router (delegates to correct template)
 │       ├── ResumeTemplates.jsx  # Template rendering logic
 │       ├── TemplateSelector.jsx # Template picker (Professional, Modern Sidebar, Balanced)
-│       ├── ThemeColorPicker.jsx # Theme color customizer
-│       ├── ValidationChecklist.jsx # Resume quality score checklist
-│       └── templates/           # Individual template components
-│           ├── ProfessionalClassicTemplate.jsx
-│           ├── ModernSidebarTemplate.jsx
-│           └── BalancedTwoColumnTemplate.jsx
+│       ├── ThemeColorPicker.jsx # 16-color accent theme picker
+│       └── ValidationChecklist.jsx # Resume quality score checklist (0-100%)
+├── config/
+│   └── api.js                   # Axios instance with base URL + auth header injection
+├── hooks/
+│   └── useDescriptionEnhancer.js # Custom React hook — 800ms debounced Groq description enhancement
 ├── layouts/
-│   └── DashboardLayout.jsx      # Protected dashboard wrapper
+│   └── DashboardLayout.jsx      # Protected dashboard wrapper with Sidebar + top nav bar
 ├── pages/                       # Page components
 │   ├── Certificates.jsx         # Certification management
 │   ├── Dashboard.jsx            # Main dashboard (radar chart, skill columns, focus skill)
-│   ├── Home.jsx                 # Landing page (inside App.jsx as inline component)
+│   ├── Home.jsx                 # Landing page
 │   ├── JobMatches.jsx           # Job matching page (Adzuna API)
 │   ├── Login.jsx                # Login page
 │   ├── Profile.jsx              # User profile view (read-only)
 │   ├── ProfileForm.jsx          # Profile setup / edit form
 │   ├── Projects.jsx             # Project dashboard (README upload + Cerebras analysis)
-│   ├── Quiz.jsx                 # Quiz interface (25 MCQ, 90% pass)
+│   ├── ProtectedRoute.jsx       # Route guard — redirects unauthenticated users to /login
+│   ├── Quiz.jsx                 # Quiz interface (25 MCQ, 90% pass threshold)
 │   ├── ResumeBuilder.jsx        # Resume builder (multi-template, AI-powered)
 │   ├── Roadmap.jsx              # Learning roadmap page (linear list with skill gap stats)
 │   ├── Signup.jsx               # User registration (multi-section form)
 │   └── VisualRoadmap.jsx        # Tiered visual roadmap (Gemini AI + alternating timeline)
 ├── utils/
-│   ├── textPolisher.js          # Client-side text formatting helpers (no AI)
-│   └── useDescriptionEnhancer.js # Custom React hook for debounced AI description enhancement
+│   ├── paginateSections.js      # Utility to split resume data across A4 pages
+│   ├── skillNormalizer.js       # Client-side skill name normalization
+│   └── textPolisher.js          # Client-side text formatting helpers (no AI)
 ├── assets/                      # Static assets
-├── App.jsx                      # Main app with routing (Home component inline)
-├── index.css                    # Global styles
+├── App.jsx                      # Main app with routing
+├── index.css                    # Global styles + Tailwind directives
 └── main.jsx                     # React DOM render entry point
 ```
 
@@ -235,20 +239,37 @@ src/
 
 ```
 server/
-├── index.js                         # Server entry point — loads all routes
-├── package.json                     # Dependencies (ES Modules)
-├── .env                             # Environment variables (not committed)
-├── .env.example                     # Environment variable template
+├── app.js                           # Express app setup — configures middleware (CORS, JSON, Multer)
+│                                    # ⚠️  CORS is open in dev (cors()). Restrict origin for production.
+├── index.js                         # Server boot entry point — connects MongoDB, starts listening on port 5000
+├── package.json                     # Dependencies (ES Modules — "type": "module")
+├── .env                             # Environment variables (NOT committed — gitignored)
+├── .env.example                     # Environment variable template with placeholder values
 ├── config/
-│   └── roleSkills.js                # Predefined role-to-skill mappings
+│   └── roleSkills.js                # Predefined role-to-skill mappings for job matching
 ├── controllers/
 │   ├── certificateController.js     # Certificate upload, list, toggle, delete
 │   └── resumeController.js          # Resume upload/parse/analyze/export/versions
 ├── middleware/
 │   └── authMiddleware.js            # JWT auth — exports `protect` (sets req.user & req.userId)
-├── models/
-│   ├── User.js                      # Main user schema (skills, resume, certs, projects, jobs cache)
-│   └── SkillDetail.js               # Skill resources cache (30-day TTL)
+├── models/                          # 11 Mongoose models
+│   ├── User.js                      # ✅ ACTIVE — Primary user schema (all profile, skill, cert, resume data embedded)
+│   ├── SkillDetail.js               # ✅ ACTIVE — Skill resources cache (30-day TTL auto-delete)
+│   ├── Profile.js                   # ⚠️  MIGRATION — Standalone profile doc (used by dualWriteProfileService + migrate scripts)
+│   ├── Skill.js                     # ⚠️  MIGRATION — Standalone skill doc (used by dualWriteProfileService + migrate scripts)
+│   ├── Resume.js                    # ⚠️  MIGRATION — Standalone resume + versions doc (used by migrate scripts)
+│   ├── Project.js                   # ⚠️  MIGRATION — Standalone project doc (used by migrate scripts)
+│   ├── Education.js                 # ⚠️  MIGRATION — Standalone education doc (used by migrate scripts only)
+│   ├── Experience.js                # ⚠️  MIGRATION — Standalone experience doc (used by migrate scripts only)
+│   ├── Career.js                    # ⚠️  MIGRATION — Standalone career/role doc (used by migrate scripts only)
+│   ├── SkillAnalysis.js             # ⚠️  MIGRATION — Standalone skill analysis doc (used by migrate scripts only)
+│   └── Roadmap.js                   # ⚠️  MIGRATION — Standalone roadmap cache doc (used by migrate scripts only)
+│
+│   NOTE: Models marked ⚠️ MIGRATION exist from an earlier refactor that moved all data
+│   into the embedded User.js document. They are used by server/scripts/migrate_users.js
+│   and server/scripts/validate_migration.js. All live application routes read/write
+│   through User.js only. The standalone models can be safely removed once migration
+│   scripts are no longer needed.
 ├── routes/
 │   ├── auth.js                      # POST /signup, POST /login
 │   ├── certificate.js               # GET /, POST /upload, PATCH /toggle-resume/:id, DELETE /:id
@@ -264,6 +285,7 @@ server/
 │   ├── aiEnhancementService.js      # Groq: summary, achievement, project description helpers
 │   ├── cerebrasService.js           # Cerebras llama3.1-8b: README analysis
 │   ├── certificateService.js        # Groq: certificate text analysis + skill extraction
+│   ├── dualWriteProfileService.js   # Writes profile changes to both User.js + standalone models (migration bridge)
 │   ├── exportService.js             # Puppeteer PDF + docx DOCX resume export
 │   ├── githubProjectService.js      # GitHub API: job-related repo skill extraction
 │   ├── jobMatchingService.js        # Adzuna API: fetch jobs + score against user skills
@@ -280,11 +302,17 @@ server/
 │   └── textCleaner.js               # Text processing utilities
 ├── data/
 │   └── fallbackQuiz.js              # Static fallback quiz questions
-└── tests/
-    ├── resume_preview.html          # Resume preview test file
-    ├── simple.js                    # Simple test script
-    ├── testParser.js                # PDF parser testing
-    └── testTemplate.js              # Template testing
+├── scripts/                         # One-off maintenance + migration scripts (not part of live app)
+│   ├── migrate_users.js             # Migrated User data → standalone models
+│   ├── validate_migration.js        # Validates migration completed successfully
+│   └── (9 other diagnostic/debug scripts)
+├── tests/
+│   ├── resume_preview.html          # Resume preview test file
+│   ├── simple.js                    # Simple test script
+│   ├── testParser.js                # PDF parser testing
+│   └── testTemplate.js              # Template testing
+└── uploads/                         # Gitignored — user-uploaded files (PII)
+    └── .gitkeep                     # Preserves directory on fresh clone
 ```
 
 ---
